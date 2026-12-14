@@ -2,6 +2,7 @@ package ru.yarsu.operations
 
 import ru.yarsu.data.Machine
 import ru.yarsu.data.MachineStorage
+import ru.yarsu.utils.paginateAndMap
 
 interface GetAllMachinesPagingOperation {
     fun getAll(
@@ -19,8 +20,7 @@ class GetAllMachinesPagingOperationImpl(
     ): Collection<Machine> =
         storage
             .getAll()
-            .sortedWith(compareBy<Machine> { it.startDateTime }.thenBy { it.id })
-            .filterIndexed { index, _ ->
-                index >= (page - 1) * count && index < page * count
-            }
+            .sortedBy{it.id}
+            .sortedBy { it.startDateTime }
+            .paginateAndMap(page, count) {it}
 }
