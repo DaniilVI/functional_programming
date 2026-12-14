@@ -9,6 +9,7 @@ import org.http4k.core.Response
 import org.http4k.core.Status.Companion.OK
 import org.http4k.core.with
 import ru.yarsu.Lens.jsonBodyLens
+import ru.yarsu.data.Machine
 import ru.yarsu.data.Type
 import ru.yarsu.operations.FilterMachineByTypeOperationImpl
 
@@ -21,38 +22,35 @@ class StatisticByTypeHandler(
             jsonBodyLens of correct(filter),
         )
 
-    private fun correct(filter: FilterMachineByTypeOperationImpl): JsonNode {
-        val node = jsonFactory.arrayNode()
-        for (type in Type.entries.sortedBy { it.russianName }) {
-            val machineList = filter.get(type)
-            if (machineList.isNotEmpty()) {
+    private fun correct(filter: FilterMachineByTypeOperationImpl): JsonNode =
+        Type.entries
+            .sortedBy { it.russianName }
+            .mapNotNull { type ->
+                val machineList = filter.get(type)
+                if (machineList.isEmpty()) return@mapNotNull null
+
                 val machineServiceableList = machineList.filter { it.condition }
-                val nodeCapacity = jsonFactory.arrayNode()
-                var capacity: Double? = null
-                for (i in machineServiceableList.sortedBy { it.capacity }) {
-                    if (i.capacity != capacity) {
-                        capacity = i.capacity
-                        val count = machineServiceableList.count { it.capacity == capacity }
-                        val price =
-                            machineServiceableList
-                                .filter { it.capacity == capacity }
-                                .sumOf { it.price }
-                                .toDouble() / count.toDouble()
-                        nodeCapacity.addObject().apply {
-                            put("Capacity", capacity)
-                            put("CountServiceable", count)
-                            put("Price", price)
-                        }
-                    }
-                }
-                node.addObject().apply {
+                jsonFactory.objectNode().apply {
                     put("Type", type.russianName)
                     put("Count", machineList.size)
                     put("CountServiceable", machineServiceableList.size)
-                    set<ArrayNode>("CapacityStatistic", nodeCapacity)
+                    set<ArrayNode>("CapacityStatistic", buildCapacityArray(machineServiceableList))
                 }
             }
-        }
-        return node
-    }
+            .fold(jsonFactory.arrayNode()) { acc, node -> acc.add(node) }
+
+    private fun buildCapacityArray(serviceableList: List<Machine>): ArrayNode =
+        serviceableList
+            .groupBy { it.capacity }
+            .toSortedMap()
+            .map { (capacity, machines) ->
+                val avgPrice = machines.sumOf { it.price }.toDouble() / machines.size
+                jsonFactory.objectNode().apply {
+                    put("Capacity", capacity)
+                    put("CountServiceable", machines.size)
+                    put("Price", avgPrice)
+                }
+            }
+            .fold(jsonFactory.arrayNode()) { acc, node -> acc.add(node) }
+
 }
