@@ -23,15 +23,14 @@ class GetAllMachinesHandler(
         )
     }
 
-    private fun correct(machineList: Collection<Machine>): JsonNode {
-        val node = jsonFactory.arrayNode()
-        machineList.forEach {
-            node.addObject().apply {
-                put("Id", it.id.toString())
-                put("Title", it.title)
-                put("Condition", it.condition)
+    private fun correct(machineList: Collection<Machine>): JsonNode =
+        machineList
+            .map { machine ->
+                jsonFactory.objectNode().apply {
+                    put("Id", machine.id.toString())
+                    put("Title", machine.title)
+                    put("Condition", machine.condition)
+                }
             }
-        }
-        return node
-    }
+            .fold(jsonFactory.arrayNode()) { arrayNode, objectNode -> arrayNode.add(objectNode) }
 }
