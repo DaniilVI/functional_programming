@@ -19,9 +19,7 @@ import ru.yarsu.Filter.loggingFilter
 import ru.yarsu.data.LaunderetteStorage
 import ru.yarsu.data.MachineStorage
 import ru.yarsu.data.UserStorage
-import ru.yarsu.operations.CheckLaunderetteUUIDOperationImpl
-import ru.yarsu.operations.CheckMachineUUIDOperationImpl
-import ru.yarsu.operations.CheckUserUUIDOperationImpl
+import ru.yarsu.operations.CheckUUIDOperationImpl
 import ru.yarsu.operations.CreateMachineOperationImpl
 import ru.yarsu.operations.CreateUserOperationImpl
 import ru.yarsu.operations.DeleteLaunderetteOperationImpl
@@ -70,13 +68,13 @@ class ApplicationRoutes {
                 "launderettes/{launderette-id}/machines/check-wash" bind GET to
                     GetMachinesSortingHandler(
                         jsonFactory,
-                        CheckLaunderetteUUIDOperationImpl(storageLaunderette),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageLaunderette::contains),
                         FilterMachinesByWeightAndBudgetOperationImpl(storageMachine),
                     ),
                 "launderettes//machines/check-wash" bind GET to
                     GetMachinesSortingHandler(
                         jsonFactory,
-                        CheckLaunderetteUUIDOperationImpl(storageLaunderette),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageLaunderette::contains),
                         FilterMachinesByWeightAndBudgetOperationImpl(storageMachine),
                     ),
                 "machines" bind GET to
@@ -114,25 +112,25 @@ class ApplicationRoutes {
                 "users/{user-id-from}/machines-to/{user-id-to}" bind POST to
                     ChangeUserHandler(
                         jsonFactory,
-                        CheckUserUUIDOperationImpl(storageUser),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageUser::contains),
                         UpdateUserOperationImpl(storageMachine),
                     ),
                 "users//machines-to/{user-id-to}" bind POST to
                     ChangeUserHandler(
                         jsonFactory,
-                        CheckUserUUIDOperationImpl(storageUser),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageUser::contains),
                         UpdateUserOperationImpl(storageMachine),
                     ),
                 "users//machines-to/" bind POST to
                     ChangeUserHandler(
                         jsonFactory,
-                        CheckUserUUIDOperationImpl(storageUser),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageUser::contains),
                         UpdateUserOperationImpl(storageMachine),
                     ),
                 "users/{user-id-from}/machines-to/" bind POST to
                     ChangeUserHandler(
                         jsonFactory,
-                        CheckUserUUIDOperationImpl(storageUser),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageUser::contains),
                         UpdateUserOperationImpl(storageMachine),
                     ),
                 "machines" bind POST to
@@ -163,7 +161,7 @@ class ApplicationRoutes {
                     EditMachineHandler(
                         jsonFactory,
                         GetJsonEditMachineFieldsOperationImpl(storageLaunderette, storageUser),
-                        CheckMachineUUIDOperationImpl(storageMachine),
+                        CheckUUIDOperationImpl().checkIdInCollection(storageMachine::contains),
                         EditMachineOperationImpl(storageMachine),
                     ),
             )

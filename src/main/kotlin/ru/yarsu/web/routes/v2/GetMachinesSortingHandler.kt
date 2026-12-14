@@ -14,13 +14,12 @@ import ru.yarsu.Lens.jsonBodyLens
 import ru.yarsu.Lens.launderetteIdLens
 import ru.yarsu.Lens.weightLens
 import ru.yarsu.data.Machine
-import ru.yarsu.operations.CheckLaunderetteUUIDOperationImpl
 import ru.yarsu.operations.FilterMachinesByWeightAndBudgetOperationImpl
 import java.util.UUID
 
 class GetMachinesSortingHandler(
     private val jsonFactory: JsonNodeFactory,
-    private val checker: CheckLaunderetteUUIDOperationImpl,
+    private val checker: (UUID) -> Boolean,
     private val filter: FilterMachinesByWeightAndBudgetOperationImpl,
 ) : HttpHandler {
     private val json = Jackson
@@ -29,7 +28,7 @@ class GetMachinesSortingHandler(
         val launderetteId = launderetteIdLens(request)
         val weight = weightLens(request)
         val budget = budgetLens(request)
-        return if (checker.check(launderetteId)) {
+        return if (checker(launderetteId)) {
             Response(OK).with(
                 jsonBodyLens of
                     correct(

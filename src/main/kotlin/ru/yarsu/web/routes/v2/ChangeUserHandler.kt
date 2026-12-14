@@ -11,20 +11,19 @@ import org.http4k.core.with
 import ru.yarsu.Lens.jsonBodyLens
 import ru.yarsu.Lens.userIdFromLens
 import ru.yarsu.Lens.userIdToLens
-import ru.yarsu.operations.CheckUserUUIDOperationImpl
 import ru.yarsu.operations.UpdateUserOperationImpl
 import java.util.UUID
 
 class ChangeUserHandler(
     private val jsonFactory: JsonNodeFactory,
-    private val checker: CheckUserUUIDOperationImpl,
+    private val checker: (UUID) -> Boolean,
     private val updater: UpdateUserOperationImpl,
 ) : HttpHandler {
     override fun invoke(request: Request): Response {
         val idTo = userIdToLens(request)
         val idFrom = userIdFromLens(request)
-        val to = checker.check(idTo)
-        val from = checker.check(idFrom)
+        val to = checker(idTo)
+        val from = checker(idFrom)
         if (to && from) {
             updater.update(idFrom, idTo)
             return Response(NO_CONTENT)

@@ -16,7 +16,6 @@ import org.http4k.format.Jackson
 import ru.yarsu.Lens.jsonBodyLens
 import ru.yarsu.Lens.machineIdLens
 import ru.yarsu.data.json.AddMachine
-import ru.yarsu.operations.CheckMachineUUIDOperationImpl
 import ru.yarsu.operations.EditMachineOperationImpl
 import ru.yarsu.operations.GetJsonEditMachineFieldsOperationImpl
 import java.util.UUID
@@ -24,7 +23,7 @@ import java.util.UUID
 class EditMachineHandler(
     private val jsonFactory: JsonNodeFactory,
     private val fields: GetJsonEditMachineFieldsOperationImpl,
-    private val checker: CheckMachineUUIDOperationImpl,
+    private val checker: (UUID) -> Boolean,
     private val editor: EditMachineOperationImpl,
 ) : HttpHandler {
     private val json = Jackson
@@ -75,7 +74,7 @@ class EditMachineHandler(
             launderetteError == null
         ) {
             val machineId = machineIdLens(request)
-            if (checker.check(machineId)) {
+            if (checker(machineId)) {
                 editor.editMachine(
                     machineId,
                     title,
